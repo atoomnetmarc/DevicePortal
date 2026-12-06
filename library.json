@@ -1,0 +1,28 @@
+{
+  "name": "DevicePortal",
+  "version": "2026.12.1",
+  "description": "ESP32 web portal stack: baked-in gzipped UI, REST API, SSE, session cookie, streamed OTA upload and an on-demand config AP.",
+  "keywords": "web, wifi, ota, portal, esp32, asyncwebserver",
+  "frameworks": "arduino",
+  "platforms": "espressif32",
+  "dependencies": [
+    {
+      "owner": "atoomnetmarc",
+      "name": "ConfigStore",
+      "version": "https://github.com/atoomnetmarc/ConfigStore.git#d30038cc5158ba431e6e79892eabac708554c20d"
+    },
+    {
+      "owner": "esp32async",
+      "name": "ESPAsyncWebServer",
+      "version": "^3.12.1"
+    },
+    {
+      "owner": "esp32async",
+      "name": "AsyncTCP",
+      "version": "^3.6.1"
+    }
+  ],
+  "build": {
+    "srcDir": "src"
+  }
+}

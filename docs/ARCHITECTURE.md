@@ -1,0 +1,32 @@
+# Architecture
+
+## Scope
+
+DevicePortal owns the web portal stack: the HTTP server, the state stream, the config AP with captive DNS, the shared REST routes, the session guard, the OTA upload and the UI shell. It does not own the WiFi connection state machine, build metadata or application domain state. WebOta streams the firmware image into the OTA partition, rejects non-`0xE9` images and schedules a reboot after the response.
+
+## Boundaries
+
+- `ConfigStore` holds hostname, WiFi networks, time settings, an opaque password hash and the compile-time defaults. DevicePortal reads and writes those values through the library API.
+- The app supplies a `PasswordVerifier` and a `PasswordWriter`. DevicePortal generates a new password for `/api/regenerate` and writes it through the writer. The session token stays in RAM.
+- The app supplies `onApStateChanged` and `onCredentialsChanged` callbacks. DevicePortal starts and stops the AP and captive DNS; the app pauses and resumes its own WiFi manager.
+- `StatusProvider` appends app-specific JSON members to `/api/status`; the same members enter the SSE patch when they change. `DeviceInfoProvider` builds the `/api/device` payload. `ExtraRouteRegistrar` registers app-specific routes.
+
+## Route contract
+
+The shared routes use a fixed contract: `/api/status`, `/api/session`, `/api/login`, `/api/logout`, `/api/regenerate`, `/api/hostname`, `/api/wifi`, `/api/time`, `/api/device` and `/api/ota/upload`. The state stream uses `/api/stream`. Write routes require an unlocked session unless the config AP is active or no password is configured.
+
+## State stream
+
+The browser fetches `/api/status` once to prime its state. `/api/stream` then sends a `patch` event only when a status field changes. The payload is a JSON object with the changed fields. App-specific members from `StatusProvider` enter as one opaque fragment when that fragment changes. The browser merges each patch into the primed state and calls each tab's `state(status)` callback.
+
+## UI shell
+
+`webui/index.html`, `style.css` and `app.js` provide the Device, Settings, WiFi, Time and Firmware tabs. The shell uses a compact left rail on desktop and a top row on narrow screens. Section buttons use `role="tab"` in a `role="tablist"` with arrow-key navigation. The active tab is stored in the URL hash, so a reload restores it. The login overlay is a native `dialog`. `app-extra.css` loads after `style.css` and carries app-specific style overrides. `app-extra.js` calls `DevicePortal.registerTab()` with an id, label, optional HTML, optional `init()` and optional `state(status)` callback. App tabs are inserted before the generic tabs in registration order. [`DESIGN.md`](DESIGN.md) records the design direction.
+
+Settings tabs are greyed out while the session is locked. Their content stays hidden. Clicking a greyed-out tab opens the login overlay.
+
+The shell is baked into `src/DefaultWebContent.h`. A null pointer in `PortalConfig` selects that default. A non-null pointer overrides only that file. An app can accept all defaults, override one file such as `app-extra.css` or `app-extra.js`, or replace all five files with its own generated blobs. The generator writes `WebContent.h` for the app overrides and skips files that are absent from the project `webui/` directory. To override one file, copy only that file into the project `webui/` and pass its generated blob to `PortalConfig`. Refresh the library defaults with `python3 tools/generate_webui_header.py --prefix DEVICE_PORTAL --output src/DefaultWebContent.h`.
+
+## Host tests
+
+`PortalJson` and `PortalConfigCodec` have no Arduino dependency. `make test` compiles them with a memory-backed ConfigStore storage and checks the status JSON, status patch, WiFi codec and time codec. The test target uses `../ConfigStore/src` for the ConfigStore headers; override `CONFIGSTORE_INC` when the library lives elsewhere.
