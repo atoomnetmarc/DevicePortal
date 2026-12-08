@@ -1,6 +1,6 @@
 # DevicePortal
 
-ESP32 web portal stack: baked-in UI, REST API, SSE state stream, session cookie, streamed OTA upload and an on-demand config AP.
+ESP32 and ESP8266 web portal stack: baked-in UI, REST API, SSE state stream, session cookie, streamed OTA upload and an on-demand config AP.
 
 ## Install
 

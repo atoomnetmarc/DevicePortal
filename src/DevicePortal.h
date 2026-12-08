@@ -10,7 +10,8 @@
 #include <Arduino.h>
 #include <DNSServer.h>
 #include <ESPAsyncWebServer.h>
-#include <WiFi.h>
+
+#include "PortalPlatform.h"
 
 #include <ConfigStore.h>
 

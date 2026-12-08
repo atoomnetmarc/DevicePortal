@@ -4,6 +4,12 @@
 
 DevicePortal owns the web portal stack: the HTTP server, the state stream, the config AP with captive DNS, the shared REST routes, the session guard, the OTA upload and the UI shell. It does not own the WiFi connection state machine, build metadata or application domain state. WebOta streams the firmware image into the OTA partition, rejects non-`0xE9` images and schedules a reboot after the response.
 
+The config AP runs in `WIFI_AP_STA` mode on both ESP32 and ESP8266. The station link stays up, so MQTT and the state stream keep working while a client connects to the AP.
+
+## Platform layer
+
+`PortalPlatform.h` holds the platform-specific seams: the WiFi header, the SoftAP MAC read, the random source, the free-heap metric, the OTA abort call and the reboot call. The rest of the library uses only those seams. ESP8266 maps `minFreeHeap()` to `ESP.getFreeHeap()` and `abortOta()` to `Update.end(false)`; ESP32 uses `ESP.getMinFreeHeap()` and `Update.abort()`. Consumers declare their own `ESPAsyncWebServer` and `AsyncTCP` dependencies because the compatible forks differ per platform.
+
 ## Boundaries
 
 - `ConfigStore` holds hostname, WiFi networks, time settings, an opaque password hash and the compile-time defaults. DevicePortal reads and writes those values through the library API.

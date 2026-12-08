@@ -7,7 +7,7 @@
 
 #include "WebOta.h"
 
-#include <Update.h>
+#include "PortalPlatform.h"
 
 namespace portal {
     WebOta::WebOta(uint32_t rebootDelayMs)
@@ -48,14 +48,14 @@ namespace portal {
         if (index == 0 && (len == 0 || data[0] != 0xE9)) {
             _errorValue = -1;
             _runningFlag = false;
-            Update.abort();
+            platform::abortOta();
             return;
         }
 
         if (Update.write(data, len) != len) {
             _errorValue = Update.getError();
             _runningFlag = false;
-            Update.abort();
+            platform::abortOta();
             return;
         }
 
@@ -67,7 +67,7 @@ namespace portal {
     bool WebOta::finish() {
         if (!_runningFlag || Update.hasError()) {
             _errorValue = Update.getError();
-            Update.abort();
+            platform::abortOta();
             _runningFlag = false;
             return false;
         }
@@ -86,7 +86,7 @@ namespace portal {
 
     void WebOta::loop() {
         if (_rebootAtMs != 0 && millis() >= _rebootAtMs) {
-            ESP.restart();
+            platform::restart();
         }
     }
 

@@ -10,9 +10,7 @@
 #include "DefaultWebContent.h"
 #include "PortalConfigCodec.h"
 #include "PortalJson.h"
-
-#include <WiFi.h>
-#include <esp_mac.h>
+#include "PortalPlatform.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -187,8 +185,7 @@ namespace portal {
         WiFi.macAddress(mac);
         std::snprintf(_apName, sizeof(_apName), "%s%02x%02x%02x", _cfg.apPrefix, mac[3], mac[4], mac[5]);
 
-        WiFi.disconnect(false);
-        WiFi.mode(WIFI_AP);
+        WiFi.mode(platform::apWifiMode());
         const bool started = _cfg.apPassword != nullptr
                                  ? WiFi.softAP(_apName, _cfg.apPassword)
                                  : WiFi.softAP(_apName);
@@ -276,7 +273,7 @@ namespace portal {
             return;
         }
 
-        AsyncWebServerResponse *response = request->beginResponse(200, type, data, len);
+        AsyncWebServerResponse *response = platform::beginBinaryResponse(request, 200, type, data, len);
         response->addHeader("Content-Encoding", "gzip");
         response->addHeader("Cache-Control", "no-cache");
         request->send(response);
@@ -303,7 +300,7 @@ namespace portal {
         String ssid = WiFi.SSID();
 
         uint8_t mac[6];
-        esp_read_mac(mac, ESP_MAC_WIFI_SOFTAP);
+        platform::macAddress(mac);
         char macText[18];
         std::snprintf(macText, sizeof(macText), "%02X:%02X:%02X:%02X:%02X:%02X",
                       mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
@@ -312,7 +309,7 @@ namespace portal {
         setStatusText(status.version, sizeof(status.version), PRODUCT_VERSION);
         status.uptimeSec = millis() / 1000UL;
         status.freeHeap = ESP.getFreeHeap();
-        status.minFreeHeap = ESP.getMinFreeHeap();
+        status.minFreeHeap = platform::minFreeHeap();
         setStatusText(status.ip, sizeof(status.ip), ip.c_str());
         setStatusText(status.ip6, sizeof(status.ip6), "::");
         setStatusText(status.apIp, sizeof(status.apIp), apIp.c_str());

@@ -7,7 +7,7 @@
 
 #include "WebSession.h"
 
-#include <esp_system.h>
+#include "PortalPlatform.h"
 
 #include <cstdio>
 #include <cstring>
@@ -121,16 +121,16 @@ namespace portal {
 
     void WebSession::generateToken(char *out) {
         for (size_t i = 0; i < TOKEN_LEN; i += 8) {
-            std::snprintf(out + i, TOKEN_LEN + 1 - i, "%08x", static_cast<unsigned>(esp_random()));
+            std::snprintf(out + i, TOKEN_LEN + 1 - i, "%08x", static_cast<unsigned>(platform::random32()));
         }
     }
 
     void WebSession::generatePassword(char *out) {
         for (size_t i = 0; i < 8; ++i) {
-            out[i] = static_cast<char>('a' + esp_random() % 26U);
+            out[i] = static_cast<char>('a' + platform::random32() % 26U);
         }
         for (size_t i = 8; i < 12; ++i) {
-            out[i] = static_cast<char>('0' + esp_random() % 10U);
+            out[i] = static_cast<char>('0' + platform::random32() % 10U);
         }
         out[12] = '\0';
     }
