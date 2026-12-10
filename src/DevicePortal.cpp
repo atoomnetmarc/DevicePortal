@@ -25,6 +25,17 @@
 namespace portal {
     namespace {
         constexpr size_t MAX_JSON_BODY = 4096;
+        constexpr time_t TIME_VALID_AFTER = 1577836800; // 2020-01-01 00:00:00 UTC
+
+        /* Write the local time, or an empty string while the clock is not set. */
+        void formatLocalTime(char *out, size_t outSize) {
+            time_t now = time(nullptr);
+            struct tm local;
+            if (now < TIME_VALID_AFTER || localtime_r(&now, &local) == nullptr ||
+                strftime(out, outSize, "%Y-%m-%d %H:%M:%S", &local) == 0) {
+                out[0] = '\0';
+            }
+        }
 
         void sendJson(AsyncWebServerRequest *request, int code, const char *json) {
             AsyncWebServerResponse *response = request->beginResponse(code, "application/json", json);
@@ -308,6 +319,7 @@ namespace portal {
         setStatusText(status.hostname, sizeof(status.hostname), _store.hostname());
         setStatusText(status.version, sizeof(status.version), PRODUCT_VERSION);
         status.uptimeSec = millis() / 1000UL;
+        formatLocalTime(status.localTime, sizeof(status.localTime));
         status.freeHeap = ESP.getFreeHeap();
         status.minFreeHeap = platform::minFreeHeap();
         setStatusText(status.ip, sizeof(status.ip), ip.c_str());

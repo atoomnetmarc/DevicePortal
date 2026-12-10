@@ -8,7 +8,11 @@ ENERGY 1, RHYTHM 1, MOTION 1. The interface is a tool. It uses no decorative mot
 
 ## Character
 
-The interface is a compact tool, not a marketing page. It uses a persistent rail on the left, dense content on the right, and small spacing values. The rail carries the section names as text. No icons, no logo, no decorative badges, no gradients, no shadows.
+The interface is a compact tool, not a marketing page. It uses a persistent rail on the left, dense content on the right, and small spacing values. The rail carries the section names as text. No icons, no logo, no decorative badges.
+
+## Identity
+
+Each device shows its own identity. The rail title is the hostname with a small accent block, and the page title is the active section name. The accent color tints the rail top, the active section, the header line and the card tops. These tints, the faint rail gradient and the glow on the accent block are the only decoration. Each app sets its own `--accent` in `app-extra.css`, so devices are easy to tell apart.
 
 ## Theme
 
@@ -32,4 +36,4 @@ Numbers come from the device. No invented statistics, no testimonials, no placeh
 
 ## App extensions
 
-Consuming projects add tabs through `DevicePortal.registerTab()`. App tabs appear before the generic tabs. App CSS loads after `style.css` through `app-extra.css`, so overrides stay local to the app. The shell keeps the class names and CSS custom properties that app overrides use.
+Consuming projects add tabs through `DevicePortal.registerTab()`. App tabs appear after the Device tab and before the other generic tabs. App CSS loads after `style.css` through `app-extra.css`, so overrides stay local to the app. The shell keeps the class names and CSS custom properties that app overrides use.

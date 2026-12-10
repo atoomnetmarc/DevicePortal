@@ -24,7 +24,7 @@
 
     <div class="container">
       <aside>
-        <div class="brand">Device Portal</div>
+        <div class="brand" id="brand">Device Portal</div>
         <div class="tabs" id="tabs" role="tablist" aria-label="Portal sections">
           <button type="button" class="tab active" role="tab" aria-selected="true" tabindex="0" data-tab="device" data-access="public">Device</button>
           <button type="button" class="tab" role="tab" aria-selected="false" tabindex="-1" data-tab="settings" data-access="settings">Settings</button>
@@ -37,7 +37,7 @@
       <div class="content">
         <header>
           <div>
-            <h1>Device Portal</h1>
+            <h1 id="page-title">Device</h1>
             <p id="ip-display">--</p>
           </div>
           <div class="header-status">
@@ -50,6 +50,7 @@
 
         <main>
           <section id="tab-device" class="tab-content active" data-access="public">
+            <div class="card hero hidden" id="hero"></div>
             <div class="card">
               <h2>Device Info</h2>
               <dl class="info-rows">
@@ -86,10 +87,11 @@
           <section id="tab-wifi" class="tab-content" data-access="settings">
             <div class="card">
               <h2>WiFi Networks</h2>
-              <p class="hint">Configure up to 10 networks. Empty SSID means slot unused.</p>
+              <p class="hint">Up to 10 networks. The device tries them in order.</p>
               <label class="inline"><input type="checkbox" id="show-pass" /> Show passwords</label>
               <form id="wifi-form" autocomplete="off">
                 <div id="wifi-slots"></div>
+                <button type="button" id="wifi-add" class="btn">+ Add network</button>
                 <button type="submit" class="btn primary">Save All Networks</button>
               </form>
             </div>
@@ -98,9 +100,15 @@
           <section id="tab-time" class="tab-content" data-access="settings">
             <div class="card">
               <h2>Time</h2>
+              <div id="clock" class="clock">--</div>
               <form id="time-form">
-                <label for="timezone">POSIX Timezone String</label>
-                <input type="text" id="timezone" maxlength="63" placeholder="CET-1CEST,M3.5.0,M10.5.0/3" />
+                <label for="tz-select">Timezone</label>
+                <select id="tz-select"></select>
+                <details>
+                  <summary>Advanced: POSIX string</summary>
+                  <label for="timezone">POSIX Timezone String</label>
+                  <input type="text" id="timezone" maxlength="63" placeholder="CET-1CEST,M3.5.0,M10.5.0/3" />
+                </details>
                 <label for="ntp-server-0">NTP Server 1</label>
                 <input type="text" id="ntp-server-0" maxlength="63" placeholder="pool.ntp.org" />
                 <label for="ntp-server-1">NTP Server 2</label>

@@ -25,6 +25,7 @@ namespace portal {
         char hostname[PORTAL_TEXT_LEN] = {};
         char version[PORTAL_TEXT_LEN] = {};
         uint32_t uptimeSec = 0;
+        char localTime[PORTAL_TEXT_LEN] = {};
         uint32_t freeHeap = 0;
         uint32_t minFreeHeap = 0;
         char ip[PORTAL_TEXT_LEN] = {};

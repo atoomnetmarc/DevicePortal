@@ -70,6 +70,7 @@ namespace {
         portal::setStatusText(status.hostname, sizeof(status.hostname), "device-1");
         portal::setStatusText(status.version, sizeof(status.version), "1.2.3");
         status.uptimeSec = 42;
+        portal::setStatusText(status.localTime, sizeof(status.localTime), "2026-12-10 19:44:03");
         status.freeHeap = 1000;
         status.minFreeHeap = 900;
         portal::setStatusText(status.ip, sizeof(status.ip), "192.168.1.2");
@@ -91,6 +92,7 @@ namespace {
         assert(std::strstr(out, "\"hostname\":\"device-1\"") != nullptr);
         assert(std::strstr(out, "\"version\":\"1.2.3\"") != nullptr);
         assert(std::strstr(out, "\"uptime\":42") != nullptr);
+        assert(std::strstr(out, "\"localTime\":\"2026-12-10 19:44:03\"") != nullptr);
         assert(std::strstr(out, "\"apActive\":true") != nullptr);
         assert(std::strstr(out, "\"otaProgress\":42") != nullptr);
         assert(std::strstr(out, "\"rssi\":-55") != nullptr);

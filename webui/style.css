@@ -53,17 +53,32 @@ body {
 aside {
   width: 140px;
   flex: none;
-  background: #111113;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, #111113), #111113 240px);
   border-right: 1px solid var(--border);
   padding: 8px 6px;
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
   font-weight: 600;
   font-size: 12px;
   padding: 4px 6px 8px;
   border-bottom: 1px solid var(--border);
   margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
+.brand::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
 }
 
 .tabs {
@@ -92,7 +107,7 @@ aside {
 
 .tab.active {
   color: var(--text);
-  background: var(--bg-card);
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-card));
   border-left-color: var(--accent);
   font-weight: 600;
 }
@@ -113,7 +128,7 @@ header {
   flex-wrap: wrap;
   gap: 4px 12px;
   align-items: baseline;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 50%, var(--border));
   padding-bottom: 6px;
   margin-bottom: 10px;
 }
@@ -181,8 +196,13 @@ header p {
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border);
+  border-top: 2px solid color-mix(in srgb, var(--accent) 45%, var(--border));
   border-radius: 4px;
   padding: 8px 10px;
+}
+
+.hero {
+  grid-column: 1 / -1;
 }
 
 .card h2 {
@@ -212,7 +232,8 @@ label.inline {
 }
 
 input[type="text"],
-input[type="password"] {
+input[type="password"],
+select {
   width: 100%;
   padding: 4px 6px;
   border: 1px solid var(--border);
@@ -226,6 +247,23 @@ input:focus {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
   border-color: var(--accent);
+}
+
+details {
+  margin-top: 6px;
+}
+
+summary {
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.clock {
+  font: 600 28px ui-monospace, "SF Mono", Consolas, monospace;
+  color: var(--accent);
+  text-align: center;
+  padding: 4px 0 8px;
 }
 
 input[type="checkbox"] {
@@ -313,9 +351,14 @@ input[type="file"] {
 
 .wifi-slot {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: center;
   gap: 8px;
   margin-bottom: 8px;
+}
+
+.wifi-slot .btn {
+  margin-top: 0;
 }
 
 progress {

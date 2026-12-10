@@ -150,6 +150,9 @@ namespace portal {
         if (!appendFormat(cursor, left, ",\"uptime\":%lu", static_cast<unsigned long>(status.uptimeSec))) {
             return false;
         }
+        if (!appendFormat(cursor, left, ",\"localTime\":") || !appendEscaped(status.localTime, cursor, left)) {
+            return false;
+        }
         if (!appendFormat(cursor, left, ",\"freeHeap\":%lu", static_cast<unsigned long>(status.freeHeap))) {
             return false;
         }
@@ -224,6 +227,8 @@ namespace portal {
                                  "version", current.version, first, cursor, left) ||
             !appendChanged(current.uptimeSec != previous.uptimeSec, first, cursor, left,
                            "\"uptime\":%lu", static_cast<unsigned long>(current.uptimeSec)) ||
+            !appendChangedString(std::strcmp(current.localTime, previous.localTime) != 0,
+                                 "localTime", current.localTime, first, cursor, left) ||
             !appendChanged(current.freeHeap != previous.freeHeap, first, cursor, left,
                            "\"freeHeap\":%lu", static_cast<unsigned long>(current.freeHeap)) ||
             !appendChanged(current.minFreeHeap != previous.minFreeHeap, first, cursor, left,
