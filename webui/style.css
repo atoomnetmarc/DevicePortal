@@ -351,7 +351,7 @@ input[type="file"] {
 
 .wifi-slot {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: 1fr 1fr auto auto;
   align-items: center;
   gap: 8px;
   margin-bottom: 8px;

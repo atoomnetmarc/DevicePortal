@@ -101,7 +101,7 @@ namespace portal {
         }
     }
 
-    void wifiNetworksToJson(const config::ConfigStore &store, bool includePass, char *out, size_t outSize) {
+    void wifiNetworksToJson(const config::ConfigStore &store, char *out, size_t outSize) {
         char *cursor = out;
         size_t left = outSize;
         if (!appendFormat(cursor, left, "{\"networks\":[")) {
@@ -116,9 +116,7 @@ namespace portal {
             }
             if (!appendFormat(cursor, left, "%s{\"ssid\":", first ? "" : ",") ||
                 !appendEscaped(net.ssid, cursor, left) ||
-                !appendFormat(cursor, left, ",\"pass\":") ||
-                !appendEscaped(includePass ? net.pass : "", cursor, left) ||
-                !appendFormat(cursor, left, "}")) {
+                !appendFormat(cursor, left, ",\"hasPass\":%s}", net.pass[0] != '\0' ? "true" : "false")) {
                 return;
             }
             first = false;
@@ -149,7 +147,8 @@ namespace portal {
         appendFormat(cursor, left, "]}");
     }
 
-    bool parseWifiNetworks(const char *body, config::WifiNetwork *networks, size_t maxCount, size_t *outCount) {
+    bool parseWifiNetworks(const char *body, config::WifiNetwork *networks, size_t maxCount, size_t *outCount,
+                           const config::ConfigStore *stored) {
         if (body == nullptr || networks == nullptr || outCount == nullptr) {
             return false;
         }
@@ -173,6 +172,7 @@ namespace portal {
             config::WifiNetwork &net = networks[count];
             std::memset(&net, 0, sizeof(net));
             bool gotSsid = false;
+            bool gotPass = false;
             while (*p != '\0' && *p != '}') {
                 p = skipWs(p);
                 char key[config::CFG_MAX_SSID_LEN];
@@ -193,10 +193,17 @@ namespace portal {
                     gotSsid = net.ssid[0] != '\0';
                 } else if (std::strcmp(key, "pass") == 0) {
                     std::strncpy(net.pass, value, config::CFG_MAX_PASS_LEN - 1);
+                    gotPass = true;
                 }
             }
             if (*p == '}') {
                 ++p;
+            }
+            for (size_t i = 0; !gotPass && stored != nullptr && i < stored->wifiNetworkCount(); ++i) {
+                if (std::strcmp(stored->wifiNetwork(i).ssid, net.ssid) == 0) {
+                    std::memcpy(net.pass, stored->wifiNetwork(i).pass, sizeof(net.pass));
+                    gotPass = true;
+                }
             }
             if (gotSsid) {
                 ++count;

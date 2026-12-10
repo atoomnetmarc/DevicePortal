@@ -140,12 +140,10 @@ namespace {
         assert(store.setWifiNetworks(networks, 1));
 
         char json[1024];
-        portal::wifiNetworksToJson(store, false, json, sizeof(json));
+        portal::wifiNetworksToJson(store, json, sizeof(json));
         assert(std::strstr(json, "\"ssid\":\"home\"") != nullptr);
-        assert(std::strstr(json, "\"pass\":\"\"") != nullptr);
-
-        portal::wifiNetworksToJson(store, true, json, sizeof(json));
-        assert(std::strstr(json, "\"pass\":\"secret\"") != nullptr);
+        assert(std::strstr(json, "\"hasPass\":true") != nullptr);
+        assert(std::strstr(json, "secret") == nullptr);
 
         config::WifiNetwork parsed[2] = {};
         size_t count = 0;
@@ -154,6 +152,17 @@ namespace {
         assert(count == 1);
         assert(std::strcmp(parsed[0].ssid, "a\"b") == 0);
         assert(std::strcmp(parsed[0].pass, "p") == 0);
+
+        assert(portal::parseWifiNetworks("{\"networks\":[{\"ssid\":\"home\"},{\"ssid\":\"guest\"}]}",
+                                         parsed, 2, &count, &store));
+        assert(count == 2);
+        assert(std::strcmp(parsed[0].pass, "secret") == 0);
+        assert(parsed[1].pass[0] == '\0');
+
+        assert(portal::parseWifiNetworks("{\"networks\":[{\"ssid\":\"home\",\"pass\":\"\"}]}",
+                                         parsed, 2, &count, &store));
+        assert(count == 1);
+        assert(parsed[0].pass[0] == '\0');
     }
 
     void testTimeCodec() {

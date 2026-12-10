@@ -314,11 +314,18 @@
     row.className = "wifi-slot";
     row.innerHTML =
       '<input type="text" class="wifi-ssid" placeholder="SSID" />' +
-      '<input type="password" class="wifi-pass" placeholder="Password" />' +
+      '<input type="password" class="wifi-pass" />' +
+      '<label class="inline"><input type="checkbox" class="wifi-open" />Open</label>' +
       '<button type="button" class="btn small">Remove</button>';
+    var pass = row.querySelector(".wifi-pass");
     row.querySelector(".wifi-ssid").value = (net && net.ssid) || "";
-    row.querySelector(".wifi-pass").value = (net && net.pass) || "";
-    row.querySelector(".wifi-pass").type = byId("show-pass").checked ? "text" : "password";
+    row.dataset.hasPass = net && net.hasPass ? "true" : "";
+    pass.placeholder = row.dataset.hasPass ? "Unchanged" : "Password";
+    pass.type = byId("show-pass").checked ? "text" : "password";
+    row.querySelector(".wifi-open").addEventListener("change", function (e) {
+      pass.disabled = e.target.checked;
+      if (e.target.checked) pass.value = "";
+    });
     row.querySelector(".btn").addEventListener("click", function () {
       row.remove();
     });
@@ -353,10 +360,15 @@
       var networks = [];
       document.querySelectorAll(".wifi-slot").forEach(function (row) {
         var ssid = row.querySelector(".wifi-ssid").value.trim();
-        if (ssid) networks.push({ ssid: ssid, pass: row.querySelector(".wifi-pass").value });
+        var pass = row.querySelector(".wifi-pass").value;
+        if (!ssid) return;
+        /* No pass key keeps the stored password; "" clears it. */
+        if (pass || !row.dataset.hasPass || row.querySelector(".wifi-open").checked) networks.push({ ssid: ssid, pass: pass });
+        else networks.push({ ssid: ssid });
       });
       postJson(API.wifi, { networks: networks }).then(function (r) {
         toast(r.ok ? "WiFi saved" : "Save failed", !r.ok);
+        if (r.ok) loadWifi();
       });
     });
   }

@@ -456,7 +456,7 @@ namespace portal {
 
         _server.on("/api/wifi", HTTP_GET, [this](AsyncWebServerRequest *request) {
             char json[2048];
-            wifiNetworksToJson(_store, _session.isUnlocked(request, _apActive), json, sizeof(json));
+            wifiNetworksToJson(_store, json, sizeof(json));
             sendJson(request, 200, json);
         });
 
@@ -470,7 +470,7 @@ namespace portal {
                        config::WifiNetwork networks[config::CFG_MAX_WIFI_NETWORKS] = {};
                        size_t count = 0;
                        bool ok = body[0] != '\0' &&
-                                 parseWifiNetworks(body, networks, config::CFG_MAX_WIFI_NETWORKS, &count) &&
+                                 parseWifiNetworks(body, networks, config::CFG_MAX_WIFI_NETWORKS, &count, &_store) &&
                                  count > 0 && _store.setWifiNetworks(networks, count);
                        freeJsonBody(request);
                        sendOk(request, ok);
