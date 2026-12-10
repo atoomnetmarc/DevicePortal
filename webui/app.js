@@ -479,6 +479,7 @@
       })
       .then(function (s) {
         applyState(s);
+        byId("hostname").value = s.hostname;
         connectStream();
       })
       .catch(connectStream);

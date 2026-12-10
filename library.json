@@ -9,7 +9,7 @@
     {
       "owner": "atoomnetmarc",
       "name": "ConfigStore",
-      "version": "https://github.com/atoomnetmarc/ConfigStore.git#d30038cc5158ba431e6e79892eabac708554c20d"
+      "version": "https://github.com/atoomnetmarc/ConfigStore.git#59c93d547dbb20a8ae1b2fd20fed76694f6ca6ed"
     }
   ],
   "build": {
