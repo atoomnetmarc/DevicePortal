@@ -256,6 +256,12 @@
     hero.classList.remove("hidden");
   }
 
+  /* Add an app-supplied card at the end of the Device tab. */
+  function addCard(node) {
+    node.classList.add("card");
+    byId("tab-device").appendChild(node);
+  }
+
   function setupLogin() {
     byId("btn-login").addEventListener("click", function () {
       byId("login-overlay").showModal();
@@ -461,6 +467,7 @@
     api: API,
     registerTab: registerTab,
     setHero: setHero,
+    addCard: addCard,
     toast: toast,
     setText: setText,
     escHtml: escHtml,
