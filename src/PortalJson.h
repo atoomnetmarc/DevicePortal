@@ -14,6 +14,9 @@ namespace portal {
 
     constexpr size_t PORTAL_TEXT_LEN = 64;
 
+    /* Room for four IPv6 addresses, one on each line. */
+    constexpr size_t PORTAL_IP6_LEN = 4 * 40;
+
     /* Write a JSON string literal, including quotes, into out. */
     bool escapeJson(const char *value, char *out, size_t outSize);
 
@@ -29,7 +32,7 @@ namespace portal {
         uint32_t freeHeap = 0;
         uint32_t minFreeHeap = 0;
         char ip[PORTAL_TEXT_LEN] = {};
-        char ip6[PORTAL_TEXT_LEN] = {};
+        char ip6[PORTAL_IP6_LEN] = {};
         char apIp[PORTAL_TEXT_LEN] = {};
         char mac[PORTAL_TEXT_LEN] = {};
         int stations = 0;

@@ -205,6 +205,10 @@ header p {
   grid-column: 1 / -1;
 }
 
+.wide {
+  grid-column: span 2;
+}
+
 .card h2 {
   font-size: 11px;
   text-transform: uppercase;
@@ -323,6 +327,7 @@ input[type="file"] {
 .info-rows dd {
   font-family: ui-monospace, "SF Mono", Consolas, monospace;
   word-break: break-all;
+  white-space: pre-line;
   text-align: right;
 }
 
@@ -429,6 +434,10 @@ dialog.overlay::backdrop {
 @media (max-width: 700px) {
   .container {
     display: block;
+  }
+
+  .wide {
+    grid-column: auto;
   }
 
   aside {

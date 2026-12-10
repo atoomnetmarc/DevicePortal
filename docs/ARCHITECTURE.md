@@ -23,7 +23,7 @@ The shared routes use a fixed contract: `/api/status`, `/api/session`, `/api/log
 
 ## State stream
 
-The browser fetches `/api/status` once to prime its state. `/api/stream` then sends a `patch` event only when a status field changes. The status carries `localTime` as `YYYY-MM-DD HH:MM:SS` in the configured timezone, or an empty string while the clock is not set. The payload is a JSON object with the changed fields. App-specific members from `StatusProvider` enter as one opaque fragment when that fragment changes. The browser merges each patch into the primed state and calls each tab's `state(status)` callback.
+The browser fetches `/api/status` once to prime its state. `ip6` lists the station IPv6 addresses (link-local, global and unique local), one address on each line. `/api/stream` then sends a `patch` event only when a status field changes. The status carries `localTime` as `YYYY-MM-DD HH:MM:SS` in the configured timezone, or an empty string while the clock is not set. The payload is a JSON object with the changed fields. App-specific members from `StatusProvider` enter as one opaque fragment when that fragment changes. The browser merges each patch into the primed state and calls each tab's `state(status)` callback.
 
 ## UI shell
 

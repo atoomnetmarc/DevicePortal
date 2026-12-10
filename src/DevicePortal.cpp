@@ -323,7 +323,7 @@ namespace portal {
         status.freeHeap = ESP.getFreeHeap();
         status.minFreeHeap = platform::minFreeHeap();
         setStatusText(status.ip, sizeof(status.ip), ip.c_str());
-        setStatusText(status.ip6, sizeof(status.ip6), "::");
+        platform::stationIpv6(status.ip6, sizeof(status.ip6));
         setStatusText(status.apIp, sizeof(status.apIp), apIp.c_str());
         setStatusText(status.mac, sizeof(status.mac), macText);
         status.stations = WiFi.softAPgetStationNum();
