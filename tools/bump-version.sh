@@ -28,6 +28,6 @@ if [ "$CURRENT_PREFIX" = "$FILE_PREFIX" ]; then
     exit 0
 fi
 
-sed -i -E "s/(\"version\": )[0-9]{4}\.[0-9]{2}\.[0-9]+/\1${CURRENT_PREFIX}.1/" "$VERSION_FILE"
+sed -i -E "s/(\"version\": \")[0-9]{4}\.[0-9]{2}\.[0-9]+/\1${CURRENT_PREFIX}.1/" "$VERSION_FILE"
 
 echo "Version prefix bumped from $FILE_PREFIX to $CURRENT_PREFIX (Micro reset to 1)."
