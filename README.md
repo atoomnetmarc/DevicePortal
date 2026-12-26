@@ -2,7 +2,14 @@
 
 ![](deviceportal-showing-glowprinter.png)
 
-ESP32 and ESP8266 web portal stack: baked-in UI, REST API, SSE state stream, session cookie, streamed OTA upload and an on-demand config AP.
+DevicePortal gives your ESP32 or ESP8266 a web portal to read its state, change its settings and update its firmware. It contains:
+
+- A baked-in UI.
+- A REST API.
+- A state stream over Server-Sent Events (SSE).
+- A session cookie.
+- Streamed over-the-air (OTA) firmware upload.
+- A configuration access point (AP) that starts on demand.
 
 ## Install
 
@@ -15,11 +22,11 @@ lib_deps =
 
 ## Usage
 
-See [`example-project/src/main.cpp`](example-project/src/main.cpp) for the seams. An app that accepts the defaults needs no `webui/` directory.
+See [`example-project/src/main.cpp`](example-project/src/main.cpp) for the places where your app connects to DevicePortal. If your app accepts the default UI, it needs no `webui/` directory.
 
 ## Test
 
-Run `make test` for the host tests. Scope and contracts live in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Run `make test` for the host tests. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) describes the scope and the contracts.
 
 ## License
 
