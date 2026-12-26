@@ -106,7 +106,7 @@ namespace portal {
         /* Set the callback that appends app-specific status fields. */
         void setStatusProvider(StatusProvider provider);
 
-        /* Set the callback that builds the /api/device payload. */
+        /* Set the callback that appends app-specific fields to /api/device. */
         void setDeviceInfoProvider(DeviceInfoProvider provider);
 
         /* Set the callback that registers app-specific routes. */

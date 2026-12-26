@@ -20,21 +20,23 @@ The config AP runs in `WIFI_AP_STA` mode on both ESP32 and ESP8266. The station 
 
 ## Platform layer
 
-`PortalPlatform.h` holds the platform-specific seams: the WiFi header, the SoftAP MAC read, the random source, the free-heap metric, the OTA abort call and the reboot call. The rest of the library uses only those seams.
+`PortalPlatform.h` holds the platform-specific seams: the WiFi header, the SoftAP MAC read, the random source, the free-heap metric, the station IPv6 addresses, the config AP WiFi mode, the OTA abort call, the reboot call and the binary response call. The rest of the library has no platform-specific code.
 
 | Seam | ESP8266 | ESP32 |
 | -- | -- | -- |
 | `minFreeHeap()` | `ESP.getFreeHeap()` | `ESP.getMinFreeHeap()` |
 | `abortOta()` | `Update.end(false)` | `Update.abort()` |
+| `beginBinaryResponse()` | `beginResponse_P()` | `beginResponse()` |
+| `stationIpv6()` | Empty | One address on each line |
 
 Consumers declare their own `ESPAsyncWebServer` and `AsyncTCP` dependencies because the compatible forks differ per platform.
 
 ## Boundaries
 
-- `ConfigStore` holds hostname, WiFi networks, time settings, an opaque password hash and the compile-time defaults. DevicePortal reads and writes those values through the library API.
+- `ConfigStore` holds hostname, WiFi networks, time settings, an opaque password hash and the default hostname. DevicePortal reads and writes those values through the library API.
 - The app supplies a `PasswordVerifier` and a `PasswordWriter`. DevicePortal generates a new password for `/api/regenerate` and writes it through the writer. The session token stays in RAM.
-- The app supplies `onApStateChanged` and `onCredentialsChanged` callbacks. DevicePortal starts and stops the AP and captive DNS; the app pauses and resumes its own WiFi manager.
-- `StatusProvider` appends app-specific JSON members to `/api/status`. The same members enter the Server-Sent Events (SSE) patch when they change. `DeviceInfoProvider` builds the `/api/device` payload. `ExtraRouteRegistrar` registers app-specific routes.
+- The app sets its callbacks with `setApStateCallback()` and `setCredentialsChangedCallback()`. DevicePortal starts and stops the AP and captive DNS, and stops the AP when WiFi networks are saved; the app decides how its own WiFi manager reacts.
+- `StatusProvider` appends app-specific JSON members to `/api/status`. The same members enter the Server-Sent Events (SSE) patch when they change. `DeviceInfoProvider` appends JSON members to the hostname and version in `/api/device`. `ExtraRouteRegistrar` registers app-specific routes.
 
 ## Route contract
 
@@ -94,7 +96,7 @@ The Time tab shows `localTime`, a list of common timezones and the raw POSIX str
 ### App extensions
 
 - `app-extra.css` loads after `style.css` and carries app-specific style overrides.
-- `app-extra.js` calls `DevicePortal.registerTab()` with an id, a label, optional HTML, an optional `init()` and an optional `state(status)` callback. App tabs come after the Device tab and before the other generic tabs, in registration order.
+- `app-extra.js` calls `DevicePortal.registerTab()` with an id, a label, optional `html`, an optional `access`, an optional `init()` and an optional `state(status)` callback. App tabs come after the Device tab and before the other generic tabs, in registration order. A tab with `access: "settings"` needs an unlocked session; the default is `"public"`.
 - `DevicePortal.setHero(node)` shows an app-supplied live view in a full-width card at the top of the Device tab. The card stays hidden until an app calls it.
 - `DevicePortal.addCard(node)` adds an app-supplied card at the end of the Device tab.
 
@@ -106,7 +108,7 @@ The shell is baked into `src/DefaultWebContent.h`. A null pointer in `PortalConf
 - override one file, such as `app-extra.css` or `app-extra.js`
 - replace all five files with its own generated blobs
 
-To override one file, copy only that file into the project `webui/` directory and pass its generated blob to `PortalConfig`. The generator writes `WebContent.h` for the app overrides and skips files that are absent from that directory.
+To override one file, copy only that file into the project `webui/` directory and pass its generated blob to `PortalConfig`. The generator writes all five blobs to `WebContent.h`. For a file that is absent from that directory, it prints a warning and writes an empty blob, so leave that pointer null.
 
 Refresh the library defaults with `python3 tools/generate_webui_header.py --prefix DEVICE_PORTAL --output src/DefaultWebContent.h`.
 

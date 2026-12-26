@@ -25,7 +25,7 @@ namespace portal {
     public:
         WebSession(config::ConfigStore &store, const char *cookieName, PasswordVerifier verifier, PasswordWriter writer);
 
-        /* Return true when the config AP is active or the request carries a valid cookie. */
+        /* Return true when the config AP is active, no password is stored, or the request carries a valid cookie. */
         bool isUnlocked(AsyncWebServerRequest *request, bool apActive) const;
 
         /* Verify the password and set the session cookie on success. */

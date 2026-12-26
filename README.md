@@ -13,7 +13,7 @@ DevicePortal gives your ESP32 or ESP8266 a web portal to read its state, change 
 
 ## Install
 
-Add the repository to `lib_deps` in [`platformio.ini`](example-project/platformio.ini:10):
+Add the repository to `lib_deps` in [`platformio.ini`](example-project/platformio.ini):
 
 ```ini
 lib_deps =

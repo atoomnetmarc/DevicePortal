@@ -24,8 +24,7 @@
 namespace portal {
     namespace platform {
 
-        /* Include the WiFi header for the current platform. */
-
+        /* Read the SoftAP MAC address. */
         inline void macAddress(uint8_t mac[6]) {
 #if defined(ESP8266)
             WiFi.softAPmacAddress(mac);

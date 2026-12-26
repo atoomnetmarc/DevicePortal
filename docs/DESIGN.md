@@ -4,7 +4,9 @@ DevicePortal serves one job: read device state and change settings on an ESP32 o
 
 ## Dials
 
-ENERGY 1, RHYTHM 1, MOTION 1. The interface is a tool. It uses no decorative motion, no varied section rhythm, and no visual energy beyond the state changes that carry information. The Design Read came from a layout tournament of eight studies and one anti-example. The compact shell won on density and function over form.
+ENERGY 1, RHYTHM 1, MOTION 1, on a scale from 1 (low) to 3 (high). Energy is how strongly the design asks for attention. Rhythm is how much the sections differ from each other. Motion is how much moves.
+
+The interface is a tool. It uses no decorative motion, no varied section rhythm, and no visual energy beyond the state changes that carry information. The Design Read came from a layout tournament of eight studies and one anti-example. The compact shell won on density and function over form.
 
 ## Character
 
@@ -16,7 +18,7 @@ Each device shows its own identity. The rail title is the hostname with a small 
 
 ## Theme
 
-The theme is dark. The reason is context: this UI runs on a device that people operate next to a workbench, a rack, or a desk in low light, and it shares the visual language of the development tools used to build the firmware. Dark is a choice, not a default. Every text and background pairing meets WCAG AA at 4.5:1 for normal text and 3:1 for large text. The palette lives in [`webui/style.css`](webui/style.css) and is checked with a contrast checker when colors change.
+The theme is dark. The reason is context: this UI runs on a device that people operate next to a workbench, a rack, or a desk in low light, and it shares the visual language of the development tools used to build the firmware. Dark is a choice, not a default. Every text and background pairing meets WCAG AA at 4.5:1 for normal text and 3:1 for large text. The palette lives in [`webui/style.css`](../webui/style.css) and is checked with a contrast checker when colors change.
 
 ## Density
 
