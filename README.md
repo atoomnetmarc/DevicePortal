@@ -26,6 +26,8 @@ See [`example-project/src/main.cpp`](example-project/src/main.cpp) for the place
 
 ## Demo
 
+Try DevicePortal in your browser: <https://atoomnetmarc.github.io/DevicePortal/>
+
 The [browser demo](demo/README.md) runs the example project on an emulated ESP32-C5 and shows its web portal.
 
 ## Test
