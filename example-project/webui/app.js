@@ -90,6 +90,9 @@
     setText("sys-ip4", s.ip);
     setText("sys-ip6", s.ip6);
     setText("sys-hostname", s.hostname);
+    setText("brand", s.hostname);
+    document.title = s.hostname || "Device Portal";
+    setText("clock", s.localTime);
     setText("sys-version", s.version);
     setText("sys-uptime", formatUptime(s.uptime));
     setText("sys-heap", formatBytes(s.freeHeap));
@@ -138,30 +141,79 @@
         document.querySelectorAll("[data-access='settings']").forEach(function (el) {
           el.classList.toggle("locked", !unlocked);
         });
+        if (unlocked) loadWifi();
       });
   }
 
-  function selectTab(name) {
+  function findTab(name) {
+    var nodes = document.querySelectorAll("#tabs .tab");
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].dataset.tab === name) return nodes[i];
+    }
+    return null;
+  }
+
+  function tabFromHash() {
+    try {
+      var name = decodeURIComponent(location.hash.replace(/^#/, ""));
+      return name && findTab(name) ? name : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function selectTab(name, updateHash) {
     document.querySelectorAll(".tab").forEach(function (t) {
-      t.classList.toggle("active", t.dataset.tab === name);
+      var active = t.dataset.tab === name;
+      t.classList.toggle("active", active);
+      t.setAttribute("aria-selected", active ? "true" : "false");
+      t.tabIndex = active ? 0 : -1;
     });
     document.querySelectorAll(".tab-content").forEach(function (section) {
       section.classList.toggle("active", section.id === "tab-" + name);
     });
+    byId("page-title").textContent = findTab(name).textContent;
+    if (updateHash !== false && location.hash !== "#" + name) {
+      location.hash = name;
+    }
+  }
+
+  function activateTab(tab) {
+    if (tab.classList.contains("locked")) {
+      byId("login-overlay").showModal();
+      return;
+    }
+    selectTab(tab.dataset.tab);
+  }
+
+  function onTabKeydown(e) {
+    if (["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft"].indexOf(e.key) < 0) return;
+    e.preventDefault();
+    var buttons = Array.prototype.slice.call(document.querySelectorAll("#tabs .tab"));
+    var i = buttons.indexOf(this);
+    if (i < 0) return;
+    var step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
+    var next = buttons[(i + step + buttons.length) % buttons.length];
+    activateTab(next);
+    next.focus();
+  }
+
+  function wireTab(button) {
+    button.addEventListener("click", function () {
+      activateTab(button);
+    });
+    button.addEventListener("keydown", onTabKeydown);
   }
 
   function setupTabs() {
-    document.querySelectorAll(".tab").forEach(function (tab) {
-      tab.addEventListener("click", function () {
-        selectTab(tab.dataset.tab);
-      });
-    });
+    document.querySelectorAll(".tab").forEach(wireTab);
   }
 
+  /* First generic tab or section after Device. App tabs go in front of it. */
   function firstGeneric(selector) {
     var nodes = document.querySelectorAll(selector);
     for (var i = 0; i < nodes.length; i++) {
-      if (nodes[i].dataset.app !== "true") return nodes[i];
+      if (nodes[i].dataset.app !== "true" && nodes[i].dataset.tab !== "device" && nodes[i].id !== "tab-device") return nodes[i];
     }
     return null;
   }
@@ -169,14 +221,16 @@
   function addTab(tab) {
     if (!tab || !tab.id || !tab.label) return;
     var button = document.createElement("button");
+    button.type = "button";
     button.className = "tab";
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-selected", "false");
+    button.tabIndex = -1;
     button.dataset.tab = tab.id;
     button.dataset.access = tab.access || "public";
     button.dataset.app = "true";
     button.textContent = tab.label;
-    button.addEventListener("click", function () {
-      selectTab(tab.id);
-    });
+    wireTab(button);
     byId("tabs").insertBefore(button, firstGeneric("#tabs .tab"));
 
     var section = document.createElement("section");
@@ -195,12 +249,25 @@
     if (domReady) addTab(tab);
   }
 
+  /* Show an app-supplied live view at the top of the Device tab. */
+  function setHero(node) {
+    var hero = byId("hero");
+    hero.replaceChildren(node);
+    hero.classList.remove("hidden");
+  }
+
+  /* Add an app-supplied card at the end of the Device tab. */
+  function addCard(node) {
+    node.classList.add("card");
+    byId("tab-device").appendChild(node);
+  }
+
   function setupLogin() {
     byId("btn-login").addEventListener("click", function () {
-      byId("login-overlay").classList.remove("hidden");
+      byId("login-overlay").showModal();
     });
     byId("login-cancel").addEventListener("click", function () {
-      byId("login-overlay").classList.add("hidden");
+      byId("login-overlay").close();
     });
     byId("login-form").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -209,7 +276,7 @@
       fetch(API.login, { method: "POST", body: body })
         .then(function (r) {
           if (!r.ok) throw new Error("wrong password");
-          byId("login-overlay").classList.add("hidden");
+          byId("login-overlay").close();
           byId("login-error").textContent = "";
           return refreshSession();
         })
@@ -243,51 +310,117 @@
     });
   }
 
-  function setupWifi() {
+  function addWifiSlot(net) {
     var slots = byId("wifi-slots");
-    for (var i = 0; i < 10; i++) {
-      var row = document.createElement("div");
-      row.className = "wifi-slot";
-      row.innerHTML =
-        '<input type="text" id="ssid-' + i + '" placeholder="SSID ' + (i + 1) + '" />' +
-        '<input type="password" id="pass-' + i + '" placeholder="Password" />';
-      slots.appendChild(row);
+    if (slots.children.length >= 10) {
+      toast("Maximum is 10 networks", true);
+      return null;
     }
-    byId("show-pass").addEventListener("change", function (e) {
-      document.querySelectorAll(".wifi-slot input").forEach(function (el) {
-        if (el.id.indexOf("pass-") === 0) el.type = e.target.checked ? "text" : "password";
-      });
+    var row = document.createElement("div");
+    row.className = "wifi-slot";
+    row.innerHTML =
+      '<input type="text" class="wifi-ssid" placeholder="SSID" />' +
+      '<input type="password" class="wifi-pass" />' +
+      '<label class="inline"><input type="checkbox" class="wifi-open" />Open</label>' +
+      '<button type="button" class="btn small">Remove</button>';
+    var pass = row.querySelector(".wifi-pass");
+    row.querySelector(".wifi-ssid").value = (net && net.ssid) || "";
+    row.dataset.hasPass = net && net.hasPass ? "true" : "";
+    pass.placeholder = row.dataset.hasPass ? "Unchanged" : "Password";
+    pass.type = byId("show-pass").checked ? "text" : "password";
+    row.querySelector(".wifi-open").addEventListener("change", function (e) {
+      pass.disabled = e.target.checked;
+      if (e.target.checked) pass.value = "";
     });
+    row.querySelector(".btn").addEventListener("click", function () {
+      row.remove();
+    });
+    slots.appendChild(row);
+    return row;
+  }
+
+  function loadWifi() {
     fetch(API.wifi)
       .then(function (r) {
         return r.json();
       })
       .then(function (data) {
-        (data.networks || []).forEach(function (net, i) {
-          var el = byId("ssid-" + i);
-          if (el) el.value = net.ssid || "";
-        });
+        byId("wifi-slots").textContent = "";
+        (data.networks || []).forEach(addWifiSlot);
+        if (!byId("wifi-slots").children.length) addWifiSlot();
       });
+  }
+
+  function setupWifi() {
+    byId("wifi-add").addEventListener("click", function () {
+      var row = addWifiSlot();
+      if (row) row.querySelector(".wifi-ssid").focus();
+    });
+    byId("show-pass").addEventListener("change", function (e) {
+      document.querySelectorAll(".wifi-pass").forEach(function (el) {
+        el.type = e.target.checked ? "text" : "password";
+      });
+    });
     byId("wifi-form").addEventListener("submit", function (e) {
       e.preventDefault();
       var networks = [];
-      for (var i = 0; i < 10; i++) {
-        var ssid = byId("ssid-" + i).value.trim();
-        if (ssid) networks.push({ ssid: ssid, pass: byId("pass-" + i).value });
-      }
+      document.querySelectorAll(".wifi-slot").forEach(function (row) {
+        var ssid = row.querySelector(".wifi-ssid").value.trim();
+        var pass = row.querySelector(".wifi-pass").value;
+        if (!ssid) return;
+        /* No pass key keeps the stored password; "" clears it. */
+        if (pass || !row.dataset.hasPass || row.querySelector(".wifi-open").checked) networks.push({ ssid: ssid, pass: pass });
+        else networks.push({ ssid: ssid });
+      });
       postJson(API.wifi, { networks: networks }).then(function (r) {
         toast(r.ok ? "WiFi saved" : "Save failed", !r.ok);
+        if (r.ok) loadWifi();
       });
     });
   }
 
+  var ZONES = [
+    ["UTC", "UTC0"],
+    ["London, Dublin, Lisbon", "GMT0BST,M3.5.0/1,M10.5.0"],
+    ["Amsterdam, Berlin, Paris", "CET-1CEST,M3.5.0,M10.5.0/3"],
+    ["Helsinki, Athens, Kyiv", "EET-2EEST,M3.5.0/3,M10.5.0/4"],
+    ["Moscow", "MSK-3"],
+    ["India", "IST-5:30"],
+    ["China", "CST-8"],
+    ["Japan", "JST-9"],
+    ["Sydney, Melbourne", "AEST-10AEDT,M10.1.0,M4.1.0/3"],
+    ["New Zealand", "NZST-12NZDT,M9.5.0,M4.1.0/3"],
+    ["Sao Paulo", "<-03>3"],
+    ["US Eastern", "EST5EDT,M3.2.0,M11.1.0"],
+    ["US Central", "CST6CDT,M3.2.0,M11.1.0"],
+    ["US Mountain", "MST7MDT,M3.2.0,M11.1.0"],
+    ["US Pacific", "PST8PDT,M3.2.0,M11.1.0"],
+  ];
+
+  /* Select the zone that matches the POSIX string, or "Custom". */
+  function syncZone() {
+    var select = byId("tz-select");
+    select.value = byId("timezone").value;
+    if (select.selectedIndex < 0) select.value = "";
+  }
+
   function setupTime() {
+    var select = byId("tz-select");
+    ZONES.concat([["Custom", ""]]).forEach(function (zone) {
+      select.add(new Option(zone[0], zone[1]));
+    });
+    select.addEventListener("change", function () {
+      if (select.value) byId("timezone").value = select.value;
+      else byId("timezone").closest("details").open = true;
+    });
+    byId("timezone").addEventListener("input", syncZone);
     fetch(API.time)
       .then(function (r) {
         return r.json();
       })
       .then(function (t) {
         byId("timezone").value = t.timezone || "";
+        syncZone();
         for (var i = 0; i < 3; i++) {
           byId("ntp-server-" + i).value = (t.servers || [])[i] || "";
         }
@@ -333,6 +466,8 @@
   window.DevicePortal = {
     api: API,
     registerTab: registerTab,
+    setHero: setHero,
+    addCard: addCard,
     toast: toast,
     setText: setText,
     escHtml: escHtml,
@@ -350,6 +485,12 @@
     setupFirmware();
     tabs.slice().forEach(addTab);
     domReady = true;
+    var initialTab = tabFromHash();
+    if (initialTab) selectTab(initialTab, false);
+    window.addEventListener("hashchange", function () {
+      var name = tabFromHash();
+      if (name) selectTab(name, false);
+    });
     refreshSession();
     fetch(API.status)
       .then(function (r) {
@@ -357,6 +498,7 @@
       })
       .then(function (s) {
         applyState(s);
+        byId("hostname").value = s.hostname;
         connectStream();
       })
       .catch(connectStream);
