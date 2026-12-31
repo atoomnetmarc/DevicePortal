@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>DevicePortal demo</title>
+  <link rel="stylesheet" href="web-ui/browser-window.css">
+  <style>
+    body { margin: 0 auto; padding: 1.5rem; max-width: 640px; font: 16px/1.5 system-ui, sans-serif; background: #0c0b0b; color: #e8e8e8; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    a { color: #ffa866; }
+    canvas { display: block; margin: 0 auto; max-width: 100%; max-height: 90vh; }
+    #device { width: 150px; margin: .5rem auto; }
+    #browser { width: min(880px, 100vw - 3rem); margin-left: 50%; transform: translateX(-50%); }
+    pre { height: 16rem; margin: .75rem 0 0; padding: .75rem; overflow: auto; background: #000; border-radius: 6px; font-size: .8rem; }
+    summary { cursor: pointer; }
+    #controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: 1rem 0; }
+    #status.error { color: #ff8080; }
+    #command-form { display: flex; gap: .5rem; margin-top: .5rem; }
+    #command { flex: 1; min-width: 0; font-family: monospace; }
+    input, button { padding: .4rem .6rem; font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>DevicePortal demo</h1>
+  <p><a href="https://github.com/atoomnetmarc/DevicePortal">DevicePortal</a> gives a device its own web page to read its state and change its settings. The real firmware runs on an emulated ESP32-C5 in your browser, and its web server serves the web page below.</p>
+  <canvas id="device" role="img" aria-label="Seeed Studio XIAO ESP32-C5 board"></canvas>
+  <div id="controls">
+    <span id="status" role="status">Loading...</span>
+  </div>
+  <details open>
+    <summary>Serial console</summary>
+    <pre id="console"></pre>
+    <form id="command-form">
+      <input id="command" aria-label="Command" placeholder="Type a command, for example: help" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button>Send</button>
+    </form>
+  </details>
+  <details open>
+    <summary>Web page of the device</summary>
+    <div id="browser"></div>
+  </details>
+  <p>Your browser remembers the settings of the device. <button id="reset" type="button">Reset the demo</button></p>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
