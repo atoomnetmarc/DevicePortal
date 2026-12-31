@@ -24,6 +24,10 @@ lib_deps =
 
 See [`example-project/src/main.cpp`](example-project/src/main.cpp) for the places where your app connects to DevicePortal. If your app accepts the default UI, it needs no `webui/` directory.
 
+## Demo
+
+The [browser demo](demo/README.md) runs the example project on an emulated ESP32-C5 and shows its web portal.
+
 ## Test
 
 Run `make test` for the host tests. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) describes the scope and the contracts.

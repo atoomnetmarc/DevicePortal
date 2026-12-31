@@ -1,0 +1,7 @@
+key,type,encoding,value
+example,namespace,,
+hostname,data,string,deviceportal
+wifi0_ssid,data,string,DevicePortal-demo
+wifi0_pass,data,string,demo-password
+timezone,data,string,"CET-1CEST,M3.5.0,M10.5.0/3"
+ntp0,data,string,pool.ntp.org

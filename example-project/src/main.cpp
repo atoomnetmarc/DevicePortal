@@ -97,6 +97,9 @@ void setup() {
     devicePortal.setPasswordWriter([](const char *password) {
         return store.setPasswordHash(password);
     });
+#ifdef BROWSER_DEMO
+    WiFi.begin(store.wifiNetwork(0).ssid, store.wifiNetwork(0).pass);
+#endif
     devicePortal.begin();
 
     config::registerConfigCommands(serialCli, store);
@@ -108,4 +111,7 @@ void loop() {
     while (Serial.available()) {
         serialCli.feed(static_cast<char>(Serial.read()));
     }
+#ifdef BROWSER_DEMO
+    delay(1); // Idle time costs the emulator nothing
+#endif
 }
