@@ -25,6 +25,8 @@
 namespace portal {
     namespace {
         constexpr size_t MAX_JSON_BODY = 4096;
+        constexpr size_t STATUS_JSON_SIZE = 1024;       // Without the members of the app
+        constexpr size_t DEVICE_JSON_SIZE = 256;        // Without the members of the app
         constexpr time_t TIME_VALID_AFTER = 1577836800; // 2020-01-01 00:00:00 UTC
 
         /* Write the local time, or an empty string while the clock is not set. */
@@ -73,14 +75,19 @@ namespace portal {
             request->_tempObject = nullptr;
         }
 
-        bool appendExtra(char *out, size_t outSize, const char *extra) {
+        /* Let the provider add members in front of the closing brace of the object in out. */
+        void appendMembers(char *out, size_t membersSize, const StatusProvider &provider) {
             size_t len = std::strlen(out);
-            if (extra[0] == '\0' || len == 0 || out[len - 1] != '}' || len + 2 >= outSize) {
-                return false;
+            if (!provider || len == 0) {
+                return;
             }
-            out[len - 1] = '\0';
-            std::snprintf(out + len - 1, outSize - (len - 1), ",%s}", extra);
-            return true;
+            char *members = out + len;
+            members[0] = '\0';
+            provider(members, membersSize);
+            if (members[0] != '\0') {
+                out[len - 1] = ',';
+                std::strcat(members, "}");
+            }
         }
     }
 
@@ -89,7 +96,8 @@ namespace portal {
           _session(store, cfg.cookieName, nullptr, nullptr), _ota(cfg.rebootDelayMs),
           _statusProvider(nullptr), _deviceInfoProvider(nullptr), _extraRoutes(nullptr),
           _apStateCallback(nullptr), _credentialsCallback(nullptr), _apName{}, _status{}, _lastStatus{},
-          _appStatus{}, _lastAppStatus{}, _stateJson{}, _patchJson{}, _deviceJson{},
+          _appStatus(new char[cfg.appJsonSize]()), _lastAppStatus(new char[cfg.appJsonSize]()),
+          _patchJson(new char[STATUS_JSON_SIZE + cfg.appJsonSize]()),
           _running(false), _apActive(false), _lastBroadcastMs(0) {
         if (_cfg.html == nullptr) {
             _cfg.html = DEVICE_PORTAL_HTML;
@@ -124,7 +132,7 @@ namespace portal {
 
         applyTimeConfig();
         captureStatus(_lastStatus);
-        buildAppStatus(_lastAppStatus, sizeof(_lastAppStatus));
+        buildAppStatus(_lastAppStatus.get(), _cfg.appJsonSize);
         _events.reset(new AsyncEventSource("/api/stream"));
         _server.addHandler(_events.get());
         registerRoutes();
@@ -147,16 +155,15 @@ namespace portal {
 
         _lastBroadcastMs = millis();
         captureStatus(_status);
-        buildAppStatus(_appStatus, sizeof(_appStatus));
-        if (!buildStatusPatch(_status, _lastStatus, _appStatus, _lastAppStatus,
-                              _patchJson, sizeof(_patchJson))) {
+        buildAppStatus(_appStatus.get(), _cfg.appJsonSize);
+        if (!buildStatusPatch(_status, _lastStatus, _appStatus.get(), _lastAppStatus.get(),
+                              _patchJson.get(), STATUS_JSON_SIZE + _cfg.appJsonSize)) {
             return;
         }
         _lastStatus = _status;
-        std::strncpy(_lastAppStatus, _appStatus, sizeof(_lastAppStatus) - 1);
-        _lastAppStatus[sizeof(_lastAppStatus) - 1] = '\0';
-        if (std::strcmp(_patchJson, "{}") != 0) {
-            _events->send(_patchJson, "patch", millis());
+        _appStatus.swap(_lastAppStatus);
+        if (std::strcmp(_patchJson.get(), "{}") != 0) {
+            _events->send(_patchJson.get(), "patch", millis());
         }
     }
 
@@ -348,33 +355,25 @@ namespace portal {
         _statusProvider(out, outSize);
     }
 
-    void DevicePortal::buildStatus(char *out, size_t outSize) const {
+    void DevicePortal::sendStatus(AsyncWebServerRequest *request) const {
         PortalStatus status;
         captureStatus(status);
-        if (!buildStatusJson(status, out, outSize)) {
-            out[0] = '\0';
-            return;
+        std::unique_ptr<char[]> json(new char[STATUS_JSON_SIZE + _cfg.appJsonSize + 1]());
+        if (!buildStatusJson(status, json.get(), STATUS_JSON_SIZE)) {
+            json[0] = '\0';
         }
-        char extra[512];
-        buildAppStatus(extra, sizeof(extra));
-        appendExtra(out, outSize, extra);
+        appendMembers(json.get(), _cfg.appJsonSize, _statusProvider);
+        sendJson(request, 200, json.get());
     }
 
-    void DevicePortal::buildDeviceInfo(char *out, size_t outSize) const {
+    void DevicePortal::sendDeviceInfo(AsyncWebServerRequest *request) const {
+        std::unique_ptr<char[]> json(new char[DEVICE_JSON_SIZE + _cfg.appJsonSize + 1]());
         char escaped[128];
-        if (!escapeJson(_store.hostname(), escaped, sizeof(escaped))) {
-            out[0] = '\0';
-            return;
+        if (escapeJson(_store.hostname(), escaped, sizeof(escaped))) {
+            std::snprintf(json.get(), DEVICE_JSON_SIZE, "{\"hostname\":%s,\"version\":\"%s\"}", escaped, PRODUCT_VERSION);
         }
-        std::snprintf(out, outSize, "{\"hostname\":%s,\"version\":\"%s\"}", escaped, PRODUCT_VERSION);
-
-        if (!_deviceInfoProvider) {
-            return;
-        }
-        char extra[512];
-        extra[0] = '\0';
-        _deviceInfoProvider(extra, sizeof(extra));
-        appendExtra(out, outSize, extra);
+        appendMembers(json.get(), _cfg.appJsonSize, _deviceInfoProvider);
+        sendJson(request, 200, json.get());
     }
 
     void DevicePortal::registerRoutes() {
@@ -403,9 +402,7 @@ namespace portal {
         });
 
         _server.on("/api/status", HTTP_GET, [this](AsyncWebServerRequest *request) {
-            char json[1024];
-            buildStatus(json, sizeof(json));
-            sendJson(request, 200, json);
+            sendStatus(request);
         });
 
         _server.on("/api/session", HTTP_GET, [this](AsyncWebServerRequest *request) {
@@ -432,14 +429,9 @@ namespace portal {
                 sendLocked(request);
                 return;
             }
-            char password[13];
-            if (!_session.regenerate(request, password, sizeof(password))) {
+            if (!_session.regenerate(request)) {
                 sendOk(request, false);
-                return;
             }
-            char json[64];
-            std::snprintf(json, sizeof(json), "{\"ok\":true,\"password\":\"%s\"}", password);
-            sendJson(request, 200, json);
         });
 
         _server.on("/api/hostname", HTTP_POST, [this](AsyncWebServerRequest *request) {
@@ -510,9 +502,7 @@ namespace portal {
                        } });
 
         _server.on("/api/device", HTTP_GET, [this](AsyncWebServerRequest *request) {
-            char json[512];
-            buildDeviceInfo(json, sizeof(json));
-            sendJson(request, 200, json);
+            sendDeviceInfo(request);
         });
 
         _server.on("/api/ota/upload", HTTP_POST, [this](AsyncWebServerRequest *request) {

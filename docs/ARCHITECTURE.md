@@ -34,9 +34,10 @@ Consumers declare their own `ESPAsyncWebServer` and `AsyncTCP` dependencies beca
 ## Boundaries
 
 - `ConfigStore` holds hostname, WiFi networks, time settings, an opaque password hash and the default hostname. DevicePortal reads and writes those values through the library API.
-- The app supplies a `PasswordVerifier` and a `PasswordWriter`. DevicePortal generates a new password for `/api/regenerate` and writes it through the writer. The session token stays in RAM.
+- The app supplies a `PasswordVerifier` and a `PasswordWriter`. DevicePortal generates a new password for `/api/regenerate` and writes it through the writer. The session token stays in RAM. A new password also creates a new token: the browser that asks for it stays logged in, and every other browser is logged out.
 - The app sets its callbacks with `setApStateCallback()` and `setCredentialsChangedCallback()`. DevicePortal starts and stops the AP and captive DNS, and stops the AP when WiFi networks are saved; the app decides how its own WiFi manager reacts.
 - `StatusProvider` appends app-specific JSON members to `/api/status`. The same members enter the Server-Sent Events (SSE) patch when they change. `DeviceInfoProvider` appends JSON members to the hostname and version in `/api/device`. `ExtraRouteRegistrar` registers app-specific routes.
+- `PortalConfig::appJsonSize` is the room for the members of one provider call, 512 bytes by default. An app with more members sets a larger size.
 
 ## Route contract
 

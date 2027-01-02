@@ -34,8 +34,8 @@ namespace portal {
         /* Expire the session cookie in the browser. */
         void logout(AsyncWebServerRequest *request) const;
 
-        /* Generate a new password, persist it and rotate the token. */
-        bool regenerate(AsyncWebServerRequest *request, char *out, size_t outSize);
+        /* Generate a new password, persist it, rotate the token and send the password and the new cookie. */
+        bool regenerate(AsyncWebServerRequest *request);
 
         /* Replace the in-memory token. */
         void rotate();

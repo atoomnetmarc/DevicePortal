@@ -32,6 +32,8 @@ namespace portal {
         const char *apPassword = nullptr;
         uint16_t port = 80;
         uint32_t rebootDelayMs = 2000;
+        /* Room for the JSON members of one StatusProvider or DeviceInfoProvider call. */
+        size_t appJsonSize = 512;
         /* A null pointer selects the UI baked into DevicePortal. */
         const uint8_t *html = nullptr;
         size_t htmlLen = 0;
@@ -128,8 +130,8 @@ namespace portal {
         void registerRoutes();
         void captureStatus(PortalStatus &status) const;
         void buildAppStatus(char *out, size_t outSize) const;
-        void buildStatus(char *out, size_t outSize) const;
-        void buildDeviceInfo(char *out, size_t outSize) const;
+        void sendStatus(AsyncWebServerRequest *request) const;
+        void sendDeviceInfo(AsyncWebServerRequest *request) const;
         void applyTimeConfig() const;
         void serveGzip(AsyncWebServerRequest *request, const uint8_t *data, size_t len, const char *type);
 
@@ -148,11 +150,9 @@ namespace portal {
         char _apName[32];
         PortalStatus _status;
         PortalStatus _lastStatus;
-        char _appStatus[512];
-        char _lastAppStatus[512];
-        char _stateJson[1024];
-        char _patchJson[1024];
-        char _deviceJson[512];
+        std::unique_ptr<char[]> _appStatus;
+        std::unique_ptr<char[]> _lastAppStatus;
+        std::unique_ptr<char[]> _patchJson;
         bool _running;
         bool _apActive;
         uint32_t _lastBroadcastMs;

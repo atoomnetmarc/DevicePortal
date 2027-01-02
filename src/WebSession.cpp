@@ -135,18 +135,18 @@ namespace portal {
         out[12] = '\0';
     }
 
-    bool WebSession::regenerate(AsyncWebServerRequest *request, char *out, size_t outSize) {
-        if (out == nullptr || outSize < 13) {
-            return false;
-        }
+    bool WebSession::regenerate(AsyncWebServerRequest *request) {
         char password[13];
         generatePassword(password);
         if (!_writer(password)) {
             return false;
         }
         rotate();
-        std::snprintf(out, outSize, "%s", password);
-        (void)request;
+        char json[64];
+        std::snprintf(json, sizeof(json), "{\"ok\":true,\"password\":\"%s\"}", password);
+        AsyncWebServerResponse *response = request->beginResponse(200, "application/json", json);
+        addCookie(response, _token, false);
+        request->send(response);
         return true;
     }
 

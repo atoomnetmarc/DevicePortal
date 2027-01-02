@@ -99,6 +99,7 @@
     setText("sys-apip", s.apIP);
     setText("sys-mac", s.mac);
     setText("sys-stations", s.stations);
+    if (s.otaRunning) byId("ota-progress").value = s.otaProgress;
     tabs.forEach(function (tab) {
       if (tab.state) tab.state(s);
     });
@@ -294,7 +295,7 @@
           byId("regenerate-result").textContent = "New password: " + r.password;
         })
         .catch(function () {
-          toast("Locked", true);
+          toast("Password not changed", true);
         });
     });
   }
