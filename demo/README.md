@@ -2,6 +2,8 @@
 
 This demo runs the firmware of the [example project](../example-project/src/main.cpp) on an emulated ESP32-C5 in the browser. The page shows the XIAO ESP32-C5 board, the web portal in a browser window and the serial console. The web server in the firmware serves the portal. The visitor installs nothing.
 
+`www/demo.css` gives the page the look of the [web portal](../docs/DESIGN.md).
+
 The device has no password, so the visitor can change the settings and upload a firmware file without login.
 
 ## Build and run
