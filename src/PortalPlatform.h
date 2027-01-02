@@ -71,6 +71,15 @@ namespace portal {
             return WIFI_AP_STA;
         }
 
+        /* Start an OTA update that is written from the network context. */
+        inline bool beginOta(size_t total) {
+#if defined(ESP8266)
+            // Without this, the updater calls yield(), which causes a crash in the network context.
+            Update.runAsync(true);
+#endif
+            return Update.begin(total, U_FLASH);
+        }
+
         inline void abortOta() {
 #if defined(ESP8266)
             Update.end(false);

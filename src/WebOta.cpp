@@ -27,7 +27,7 @@ namespace portal {
     }
 
     bool WebOta::begin(size_t total) {
-        if (!Update.begin(total, U_FLASH)) {
+        if (!platform::beginOta(total)) {
             _errorValue = Update.getError();
             _runningFlag = false;
             return false;

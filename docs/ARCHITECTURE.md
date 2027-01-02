@@ -20,11 +20,12 @@ The config AP runs in `WIFI_AP_STA` mode on both ESP32 and ESP8266. The station 
 
 ## Platform layer
 
-`PortalPlatform.h` holds the platform-specific seams: the WiFi header, the SoftAP MAC read, the random source, the free-heap metric, the station IPv6 addresses, the config AP WiFi mode, the OTA abort call, the reboot call and the binary response call. The rest of the library has no platform-specific code.
+`PortalPlatform.h` holds the platform-specific seams: the WiFi header, the SoftAP MAC read, the random source, the free-heap metric, the station IPv6 addresses, the config AP WiFi mode, the OTA start and abort calls, the reboot call and the binary response call. The rest of the library has no platform-specific code.
 
 | Seam | ESP8266 | ESP32 |
 | -- | -- | -- |
 | `minFreeHeap()` | `ESP.getFreeHeap()` | `ESP.getMinFreeHeap()` |
+| `beginOta()` | `Update.runAsync(true)`, then `Update.begin()` | `Update.begin()` |
 | `abortOta()` | `Update.end(false)` | `Update.abort()` |
 | `beginBinaryResponse()` | `beginResponse_P()` | `beginResponse()` |
 | `stationIpv6()` | Empty | One address on each line |
