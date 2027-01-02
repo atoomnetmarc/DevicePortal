@@ -1,6 +1,6 @@
 {
   "name": "DevicePortal",
-  "version": "2026.12.1",
+  "version": "2027.01.1",
   "description": "ESP32 and ESP8266 web portal stack: baked-in gzipped UI, REST API, SSE, session cookie, streamed OTA upload and an on-demand config AP.",
   "keywords": "web, wifi, ota, portal, esp32, esp8266, asyncwebserver",
   "frameworks": "arduino",
